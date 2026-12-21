@@ -37,8 +37,7 @@ func TestNewRawConn(t *testing.T) {
 	c, err := NewRawConn(ip)
 	if err != nil {
 		if strings.Contains(err.Error(), "not permitted") {
-			t.Log(err)
-			return
+			t.Skip("raw sockets not permitted:", err)
 		}
 		t.Error("unexpected error", err)
 	}
@@ -52,8 +51,7 @@ func TestNewRawConnIPv6(t *testing.T) {
 	c, err := NewRawConn(ip)
 	if err != nil {
 		if strings.Contains(err.Error(), "not permitted") {
-			t.Log(err)
-			return
+			t.Skip("raw sockets not permitted:", err)
 		}
 		t.Error("unexpected error", err)
 	}
