@@ -39,9 +39,27 @@ func TestDecodeEthernetIPv4TCP(t *testing.T) {
 		0x2f, 0x5e, 0x3e, 0x15, 0xcf, 0xf5, 0x62,
 	}
 	p := NewPacket()
-	_, err := p.Decoder(b, headerProtocolEthernet)
-	if err != nil {
-		t.Error("unexpected error", err)
+	if _, err := p.Decoder(b, headerProtocolEthernet); err != nil {
+		t.Fatal("unexpected error", err)
+	}
+
+	ip, ok := p.L3.(IPv4Header)
+	if !ok {
+		t.Fatalf("L3 = %T, want IPv4Header", p.L3)
+	}
+	if ip.Src != "108.161.248.94" || ip.Dst != "192.229.214.23" {
+		t.Errorf("IPv4 src/dst = %s/%s, want 108.161.248.94/192.229.214.23", ip.Src, ip.Dst)
+	}
+	if ip.Protocol != 6 {
+		t.Errorf("IPv4 protocol = %d, want 6 (TCP)", ip.Protocol)
+	}
+
+	tcp, ok := p.L4.(TCPHeader)
+	if !ok {
+		t.Fatalf("L4 = %T, want TCPHeader", p.L4)
+	}
+	if tcp.SrcPort != 8183 || tcp.DstPort != 50661 {
+		t.Errorf("TCP ports = %d->%d, want 8183->50661", tcp.SrcPort, tcp.DstPort)
 	}
 }
 

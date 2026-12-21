@@ -24,7 +24,7 @@ package netflow5
 
 import (
 	"bytes"
-	"fmt"
+	"encoding/binary"
 	"net"
 	"testing"
 )
@@ -33,18 +33,59 @@ var TestV5FlowPacket = []byte{0x00, 0x05, 0x00, 0x1d, 0x03, 0x11, 0x5d, 0xd8, 0x
 
 func TestV5HeaderDecode(t *testing.T) {
 	ip := net.ParseIP("114.23.3.231")
-	rawBody := TestV5FlowPacket
-	t.Log(fmt.Printf("Test Packet contains %v bytes\n", len(rawBody)))
-	d := NewDecoder(ip, rawBody)
-	if msg, err := d.Decode(); err != nil {
-		t.Error(fmt.Printf("expected a message but got an error: %v\n", err))
-	} else if msg == nil {
-		t.Error("Expected a message but got nothing")
-	} else {
-		buf := new(bytes.Buffer)
-		msg.JSONMarshal(buf)
-		if buf.Len() < 100 {
-			t.Error("message is empty")
-		}
+	d := NewDecoder(ip, TestV5FlowPacket)
+	msg, err := d.Decode()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if msg == nil {
+		t.Fatal("expected a message but got nothing")
+	}
+
+	if msg.AgentID != "114.23.3.231" {
+		t.Errorf("AgentID = %q, want 114.23.3.231", msg.AgentID)
+	}
+	if msg.Header.Version != 5 || msg.Header.Count != 29 {
+		t.Errorf("header version/count = %d/%d, want 5/29", msg.Header.Version, msg.Header.Count)
+	}
+	if len(msg.Flows) != int(msg.Header.Count) {
+		t.Errorf("got %d flows, header says %d", len(msg.Flows), msg.Header.Count)
+	}
+
+	f := msg.Flows[0]
+	if f.SrcAddr != 0x7dee2e30 {
+		t.Errorf("first flow SrcAddr = %#x, want 0x7dee2e30", f.SrcAddr)
+	}
+	if f.DstAddr != 0x7217ec60 {
+		t.Errorf("first flow DstAddr = %#x, want 0x7217ec60", f.DstAddr)
+	}
+	if f.SrcPort != 0xc051 || f.DstPort != 0x01bb {
+		t.Errorf("first flow ports = %d->%d, want 49233->443", f.SrcPort, f.DstPort)
+	}
+	if f.ProtType != 6 {
+		t.Errorf("first flow ProtType = %d, want 6 (TCP)", f.ProtType)
+	}
+
+	buf := new(bytes.Buffer)
+	msg.JSONMarshal(buf)
+	if buf.Len() == 0 {
+		t.Error("JSON output is empty")
+	}
+}
+
+func TestV5RejectsWrongVersion(t *testing.T) {
+	pkt := make([]byte, 24)
+	binary.BigEndian.PutUint16(pkt[0:], 9)
+	_, err := NewDecoder(net.ParseIP("10.0.0.1"), pkt).Decode()
+	if err == nil {
+		t.Fatal("expected an error for version 9 packet")
+	}
+}
+
+func TestV5TruncatedBody(t *testing.T) {
+	// Header claims 29 flows, but only the header plus one record is present.
+	_, err := NewDecoder(net.ParseIP("10.0.0.1"), TestV5FlowPacket[:24+48]).Decode()
+	if err == nil {
+		t.Fatal("expected an error for a truncated flow body")
 	}
 }
