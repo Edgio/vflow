@@ -170,7 +170,7 @@ func (t TSDB) put(dps []TSDBDataPoint) error {
 	}
 
 	resp := TSDBResp{}
-	json.Unmarshal(b, resp)
+	json.Unmarshal(b, &resp)
 
 	if resp.Failed > 0 {
 		return errors.New("TSDB error")

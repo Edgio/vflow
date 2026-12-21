@@ -182,7 +182,7 @@ func (i *IPFIX) genPackets(typ int) []Packet {
 	)
 
 	ipHLen := mirror.IPv4HLen
-	udp := mirror.UDP{55117, i.Port, 0, 0}
+	udp := mirror.UDP{SrcPort: 55117, DstPort: i.Port}
 	udpHdr := udp.Marshal()
 
 	ip := mirror.NewIPv4HeaderTpl(mirror.UDPProto)
@@ -270,7 +270,7 @@ func (s *SFlow) Run() {
 func (s *SFlow) genPackets() []Packet {
 	var packets []Packet
 	ipHLen := mirror.IPv4HLen
-	udp := mirror.UDP{55117, s.Port, 0, 0}
+	udp := mirror.UDP{SrcPort: 55117, DstPort: s.Port}
 	udpHdr := udp.Marshal()
 
 	ip := mirror.NewIPv4HeaderTpl(mirror.UDPProto)

@@ -48,7 +48,8 @@ func TestMirrorIPFIX(t *testing.T) {
 				t.Log(err)
 				ready <- struct{}{}
 			} else {
-				t.Fatal("unexpected error", err)
+				t.Error("unexpected error", err)
+				return
 			}
 		}
 	}()
@@ -64,7 +65,7 @@ func TestMirrorIPFIX(t *testing.T) {
 
 		conn, err := net.ListenUDP("udp", laddr)
 		if err != nil {
-			t.Fatal("unexpected error", err)
+			t.Error("unexpected error", err)
 		}
 
 		close(ready)

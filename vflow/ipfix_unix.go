@@ -18,6 +18,7 @@
 //: See the License for the specific language governing permissions and
 //: limitations under the License.
 //: ----------------------------------------------------------------------------
+//go:build !windows
 // +build !windows
 
 package main
@@ -79,7 +80,7 @@ func mirrorIPFIX(dst net.IP, port int, ch chan IPFIXUDPMsg) error {
 		return err
 	}
 
-	udp := mirror.UDP{55117, port, 0, 0}
+	udp := mirror.UDP{SrcPort: 55117, DstPort: port}
 	udpHdr := udp.Marshal()
 
 	if dst.To4() != nil {

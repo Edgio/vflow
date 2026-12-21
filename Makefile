@@ -23,7 +23,7 @@ gctrace: build
 	cd vflow; env GODEBUG=gctrace=1 ./vflow -sflow-workers 100 -ipfix-workers 100
 
 lint:
-	golint ./...
+	go vet ./...
 
 cyclo:
 	gocyclo -over 15 $(PACKAGES)
@@ -32,7 +32,6 @@ errcheck:
 	errcheck ./...
 
 tools:
-	go get github.com/golang/lint/golint
 	go get github.com/kisielk/errcheck
 	go get github.com/alecthomas/gocyclo
 

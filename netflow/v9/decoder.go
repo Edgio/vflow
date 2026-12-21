@@ -331,8 +331,8 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 		}
 
 		m, ok := ipfix.InfoModel[ipfix.ElementKey{
-			0,
-			tr.ScopeFieldSpecifiers[i].ElementID,
+			EnterpriseNo: 0,
+			ElementID:    tr.ScopeFieldSpecifiers[i].ElementID,
 		}]
 
 		if !ok {
@@ -353,8 +353,8 @@ func (d *Decoder) decodeData(tr TemplateRecord) ([]DecodedField, error) {
 		}
 
 		m, ok := ipfix.InfoModel[ipfix.ElementKey{
-			0,
-			tr.FieldSpecifiers[i].ElementID,
+			EnterpriseNo: 0,
+			ElementID:    tr.FieldSpecifiers[i].ElementID,
 		}]
 
 		if !ok {
